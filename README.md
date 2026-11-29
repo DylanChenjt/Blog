@@ -99,6 +99,7 @@ my-blog/
 │   ├── consts.ts               # 站点名称、网址、作者等配置
 │   └── content.config.ts       # 内容集合 + 类型校验
 ├── astro.config.mjs
+├── wrangler.toml               # Workers 服务部署静态文件的配置
 ├── package.json
 ├── .node-version
 ├── README.md
@@ -187,6 +188,8 @@ gh repo create <仓库名> --public --source=. --remote=origin --push
    - Build output directory：`dist`
    - Root directory：留空（仓库根目录就是项目根目录）
    - Environment variables：新增 `NODE_VERSION = 24.11.1`（Astro 7 需要 ≥22.23.4；若 Cloudflare 当前不接受该值，请按其文档改用一个受支持的 22.23.4+ 或 24.x 版本）
+> 如果你用的是 **Cloudflare Workers 服务（Workers Builds）** 而不是 Pages，仓库里已提供 `wrangler.toml`，把 `dist/` 作为静态资源部署。构建设置里保持 `部署命令 = npx wrangler deploy`，并确保 `NODE_VERSION=24.11.1`、构建令牌已配置。发文章后同样只需 `git push`，Workers Builds 会自动构建并部署。
+
 3. 点击 **Save and Deploy**。首次部署成功后会得到一个 `https://<项目名>.pages.dev` 网址。
 4. 回到 `src/consts.ts`，把 `SITE_URL` 改成这个真实网址（或你的自定义域名），提交并推送，会自动重新部署。canonical、RSS、sitemap 都会使用这个地址。
 

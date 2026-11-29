@@ -1,0 +1,10 @@
+# Cloudflare Workers deployment for this static Astro blog.
+# The Workers Builds "Deploy command" is `npx wrangler deploy`.
+#Workers Builds 的「部署命令」是 `npx wrangler deploy`。
+
+name = "blog"
+compatibility_date = "2026-11-29"
+
+[assets]
+directory = "./dist"
+not_found_handling = "404-page"
