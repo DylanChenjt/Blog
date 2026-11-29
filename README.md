@@ -260,5 +260,7 @@ gh repo create <仓库名> --public --source=. --remote=origin --push
 | 新文章页面 404 | 确认文件名即 URL，路径为 `/blog/<文件名>/`，并重新构建 |
 | 开发模式 `/sitemap-index.xml` 404 | 正常，sitemap 只在构建时生成 |
 | 首页样式错乱 | 确认 `BaseLayout` 中 `import '../styles/global.css'` 存在 |
+| Cloudflare 报 `npm error Invalid Version` | 锁定文件由 npm 11 生成时漏掉嵌套依赖；本项目已用 npm 10 重新生成 `package-lock.json`，并改为官方 registry 地址，重新推送即可 |
+| Cloudflare 构建时 Node 版本错误 | 确认构建环境变量 `NODE_VERSION=24.11.1` 已添加 |
 
 初学者逐概念讲解见 [LEARNING.md](./LEARNING.md)。
