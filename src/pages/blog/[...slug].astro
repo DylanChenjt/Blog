@@ -1,0 +1,39 @@
+---
+import { getCollection, render } from 'astro:content';
+import PostLayout from '../../layouts/PostLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+  );
+
+  // In a static build, getStaticPaths() is the list of pages to generate.
+  // `post.id` is the Markdown filename without its extension (nested folders
+  // are supported too, which is why the route uses [...slug]).
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prev: posts[index - 1]
+        ? {
+            title: posts[index - 1].data.title,
+            href: `/blog/${posts[index - 1].id}/`,
+          }
+        : undefined,
+      next: posts[index + 1]
+        ? {
+            title: posts[index + 1].data.title,
+            href: `/blog/${posts[index + 1].id}/`,
+          }
+        : undefined,
+    },
+  }));
+}
+
+const { post, prev, next } = Astro.props;
+const { Content } = await render(post);
+---
+
+<PostLayout post={post} prev={prev} next={next}>
+  <Content />
+</PostLayout>

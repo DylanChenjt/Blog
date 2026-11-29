@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { AUTHOR } from '../consts';
+---
+
+<BaseLayout
+  title="About"
+  description={`About ${AUTHOR} and what this site is for.`}
+>
+  <header class="page-header">
+    <p class="eyebrow">About</p>
+    <h1>A little background.</h1>
+    <p class="intro">
+      I write here to think more clearly and to keep track of what I learn.
+    </p>
+  </header>
+
+  <div class="about-body">
+    <p>
+      Hello — I'm {AUTHOR}. This is my small corner of the web: a place for
+      personal writing, learning notes, and the occasional project log.
+    </p>
+
+    <h2>What I write about</h2>
+    <ul>
+      <li>Technology — programming, the web, AI and networks</li>
+      <li>Science — physics, mathematics and the natural world</li>
+      <li>Literature and philosophy — books, ideas and reading notes</li>
+      <li>Projects — things I build and what they taught me</li>
+    </ul>
+
+    <h2>Why a digital garden</h2>
+    <p>
+      I'm not interested in publishing on a schedule. Some notes will be short
+      and unfinished, and some will grow over time. The point is to keep
+      learning in public and to make ideas easier to revisit.
+    </p>
+
+    <h2>How this site is built</h2>
+    <p>
+      It's a static site built with Astro. Every article is a Markdown file, so
+      the words stay separate from the design. That makes the site fast, easy
+      to back up, and simple to move somewhere else in the future.
+    </p>
+
+    <p>
+      If you'd like to follow along, subscribe to the
+      <a href="/rss.xml">RSS feed</a> or browse the <a href="/archive">archive</a>.
+    </p>
+  </div>
+</BaseLayout>
