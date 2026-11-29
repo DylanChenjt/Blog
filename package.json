@@ -20,5 +20,9 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "typescript": "^5.9.3"
+  },
+  "optionalDependencies": {
+    "@img/sharp-linuxmusl-x64": "0.35.6",
+    "@img/sharp-libvips-linuxmusl-x64": "1.3.5"
   }
 }
