@@ -8,5 +8,5 @@ export const SITE_TITLE = 'My Blog';
 export const SITE_DESCRIPTION =
   'Notes on science, technology, literature and the things worth remembering.';
 export const AUTHOR = 'Your Name';
-export const SITE_URL = 'https://example.com';
+export const SITE_URL = 'https://blog2.2987561404.workers.dev';
 export const LOCALE = 'en';
