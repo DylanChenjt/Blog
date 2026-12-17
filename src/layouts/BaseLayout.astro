@@ -63,5 +63,19 @@ const canonicalURL = new URL(Astro.url.pathname, SITE_URL).href;
       <slot />
     </main>
     <Footer />
+
+    <div class="floating" aria-label="Quick actions">
+      <a href="#main" aria-label="Back to top" title="Back to top">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M6 15l6-6 6 6" />
+        </svg>
+      </a>
+      <a href="/about" aria-label="About" title="About">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.2" />
+          <path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
+        </svg>
+      </a>
+    </div>
   </body>
 </html>

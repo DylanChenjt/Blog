@@ -28,6 +28,9 @@ pnpm-debug.log*
 # local deployment state
 .wrangler/
 
+# local browser automation profile
+.chrome-debug/
+
 # OS / editor files
 .DS_Store
 Thumbs.db

@@ -41,6 +41,16 @@ const readableDate = date.toLocaleDateString('en-US', {
       <p class="post-lede">{post.data.description}</p>
     </header>
 
+    <aside class="summary-box" aria-label="Summary">
+      <span class="summary-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="14" height="14" aria-hidden="true">
+          <path d="M12 3l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4L6.2 7.2l4-.6z" />
+        </svg>
+        Summary
+      </span>
+      <p>{post.data.description}</p>
+    </aside>
+
     <div class="prose">
       <slot />
     </div>

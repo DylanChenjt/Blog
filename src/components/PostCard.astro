@@ -7,21 +7,42 @@ interface Props {
 
 const { post } = Astro.props;
 const date = post.data.pubDate;
-const isoDate = date.toISOString().slice(0, 10);
 const readableDate = date.toLocaleDateString('en-US', {
   year: 'numeric',
-  month: 'short',
-  day: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
   timeZone: 'UTC',
 });
+const href = `/blog/${post.id}/`;
 ---
 
 <article class="post-card">
-  <div class="post-meta">
-    <time datetime={isoDate}>{readableDate}</time>
-    <span aria-hidden="true">·</span>
-    <span>{post.data.category}</span>
+  <a href={href} aria-label={`Read ${post.data.title}`}>
+    <div class="post-cover">
+      <div class="badge-row">
+        <span class="badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          发布于 {readableDate}
+        </span>
+        <span class="badge-stack">
+          <span class="badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M4 6h16v12H4z" /><path d="M4 10h16" />
+            </svg>
+            {post.data.category}
+          </span>
+        </span>
+      </div>
+      <h3>{post.data.title}</h3>
+    </div>
+  </a>
+  <div class="post-card-body">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <path d="M4 5h16v14H4z" /><path d="M8 9h8M8 13h8M8 17h5" />
+    </svg>
+    <p>{post.data.description}</p>
   </div>
-  <h3><a href={`/blog/${post.id}/`}>{post.data.title}</a></h3>
-  <p>{post.data.description}</p>
 </article>

@@ -16,23 +16,48 @@ function isActive(href: string): boolean {
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="site-mark" href="/" aria-label={`${SITE_TITLE} — home`}>
-      {SITE_TITLE}
+      <span class="mark-icon" aria-hidden="true">b</span>
+      <span>{SITE_TITLE}</span>
     </a>
-    <nav class="site-nav" aria-label="Main navigation">
-      <ul>
-        {
-          links.map((link) => (
-            <li>
-              <a
-                href={link.href}
-                aria-current={isActive(link.href) ? 'page' : undefined}
-              >
-                {link.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+
+    <nav class="site-nav-inline" aria-label="Main navigation">
+      {
+        links.map((link) => (
+          <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
+            {link.label}
+          </a>
+        ))
+      }
     </nav>
+
+    <div class="header-actions">
+      <a class="bookmark-link" href="/rss.xml" aria-label="RSS feed" title="RSS feed">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" />
+        </svg>
+      </a>
+
+      <div class="menu">
+        <details>
+          <summary aria-label="Open navigation menu">
+            <span></span><span></span><span></span>
+          </summary>
+          <nav class="menu-panel" aria-label="Mobile navigation">
+            <ul>
+              {
+                links.map((link) => (
+                  <li>
+                    <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
+                      {link.label}
+                    </a>
+                  </li>
+                ))
+              }
+              <li><a href="/rss.xml">RSS</a></li>
+            </ul>
+          </nav>
+        </details>
+      </div>
+    </div>
   </div>
 </header>

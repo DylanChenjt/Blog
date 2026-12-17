@@ -1,6 +1,6 @@
 # My Blog
 
-一个用 Astro 搭建的极简个人博客 / 数字花园。所有文章都是 Markdown 文件，内容与页面设计完全分离，静态输出、免费托管、易于迁移。
+一个用 Astro 搭建的个人博客 / 数字花园。深色玻璃拟态风格（ inspired by baigei.cc ），全屏封面 hero、圆形头像、玻璃引言卡、带徽章的文章卡片。所有文章都是 Markdown 文件，内容与页面设计完全分离，静态输出、免费托管、易于迁移。
 
 ---
 
@@ -234,6 +234,7 @@ gh repo create <仓库名> --public --source=. --remote=origin --push
 - `src/pages/blog/[...slug].astro`
 - `src/content/blog/example.md`
 - `public/images/.gitkeep`、`.node-version`、`LEARNING.md`
+- `public/images/cover.webp`、`public/images/avatar.webp` — AI 生成的原创封面与头像（深色海洋幻想风格）
 
 **删除的文件**
 
@@ -248,7 +249,7 @@ gh repo create <仓库名> --public --source=. --remote=origin --push
 - **内容层（Content Layer）**：`content.config.ts` 用 `glob()` 读取 `src/content/blog/*.md`，用 Zod schema 校验 frontmatter，生成带类型的 `CollectionEntry<'blog'>`。
 - **动态路由**：`[...slug].astro` 的 `getStaticPaths()` 在构建时为每个条目返回一个 `params.slug`，从而生成对应的静态页面；`[...slug]` 支持多层路径。
 - **组件与布局**：`BaseLayout` 负责 HTML 骨架和 SEO，`PostLayout` 负责文章版式，`PostCard` 负责列表项；页面只负责取数据和组装。
-- **样式**：全部集中在 `global.css`，用 CSS 变量管理配色和字体，没有引入 UI 框架。
+- **样式**：全部集中在 `global.css`，用 CSS 变量管理配色和字体，没有引入 UI 框架。2026-12 改为深色玻璃拟态风格：全屏封面 hero（`/images/cover.webp`）+ 圆形头像（`/images/avatar.webp`）+ 毛玻璃引言卡（`backdrop-filter`），文章卡片带日期/分类徽章、标题条与摘要；移动端用 `<details>` 实现无 JS 汉堡菜单。配图为 AI 生成的原创图，非他人网站素材。
 - **SEO 与无障碍**：canonical、Open Graph、Twitter card、RSS、sitemap、语义化标签、`aria-current`、跳转主内容的 skip link、键盘焦点样式、`prefers-reduced-motion`。
 
 ---
