@@ -91,9 +91,9 @@ function parseGetDayTrends(html) {
     const title = cleanTitle(m[1]);
     if (!title || seen.has(title)) continue;
     seen.add(title);
-    // The tweet count sits near the link in the same row; search a window
-    // after the anchor so markup changes around it don't break the parse.
-    const tail = html.slice(m.index, m.index + 900);
+    // The tweet count sits near the link in the same row. Strip tags from a
+    // window after the anchor so nested markup can't break the number match.
+    const tail = cleanTitle(html.slice(m.index, m.index + 1200));
     const count = tail.match(/([\d.,]+\s*[KMB]?)\s*tweets?/i);
     items.push({
       title,
