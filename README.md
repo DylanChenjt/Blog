@@ -62,7 +62,7 @@ npm run build     # 生产构建，输出到 dist/
 npm run preview   # 本地预览构建产物
 ```
 
-这个项目的页面是纯静态的，默认不向浏览器发送任何 JavaScript。
+这个项目的页面是纯静态构建的。只有首页的「热点新闻」板块会向浏览器发送一小段 JavaScript，在客户端请求 `60s API`（`https://60s.viki.moe/v2/`）获取微博 / 知乎 / 头条热榜，并缓存在 sessionStorage 10 分钟；接口不可用时自动降级提示，不影响其余页面。
 
 ---
 
@@ -78,7 +78,10 @@ my-blog/
 │   ├── components/
 │   │   ├── Header.astro        # 导航（自动高亮当前页）
 │   │   ├── Footer.astro        # 页脚 + RSS 链接
+│   │   ├── HotNews.astro       # 首页热点新闻（客户端获取热榜）
 │   │   └── PostCard.astro      # 首页文章列表项
+│   ├── utils/
+│   │   └── reading.ts          # 估算阅读时间
 │   ├── layouts/
 │   │   ├── BaseLayout.astro    # HTML 骨架、SEO、全局样式
 │   │   └── PostLayout.astro    # 文章页版式 + 上一篇/下一篇

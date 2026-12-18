@@ -1,0 +1,195 @@
+---
+const sources = [
+  { id: 'weibo', label: '微博热搜' },
+  { id: 'zhihu', label: '知乎热榜' },
+  { id: 'toutiao', label: '头条热榜' },
+];
+---
+
+<section id="hot" class="hot-news" aria-labelledby="hot-heading">
+  <div class="section-heading">
+    <h2 id="hot-heading">热点新闻</h2>
+    <span class="hot-source">实时热榜 · 60s API</span>
+  </div>
+
+  <div class="hot-panel">
+    <div class="hot-tabs" role="tablist" aria-label="热点来源">
+      {
+        sources.map((s, i) => (
+          <button
+            type="button"
+            class="hot-tab"
+            role="tab"
+            id={`hot-tab-${s.id}`}
+            data-source={s.id}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            aria-controls="hot-list"
+          >
+            {s.label}
+          </button>
+        ))
+      }
+      <button type="button" class="hot-refresh" id="hot-refresh" aria-label="刷新热点" title="刷新">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M20 12a8 8 0 1 1-2.3-5.6" />
+          <path d="M20 4v5h-5" />
+        </svg>
+      </button>
+    </div>
+    <ol class="hot-list" id="hot-list" aria-live="polite">
+      <li class="hot-state">正在获取热点…</li>
+    </ol>
+  </div>
+</section>
+
+<script>
+  interface HotItem {
+    title: string;
+    link: string;
+    hot: string;
+  }
+
+  interface RawItem {
+    title?: string;
+    link?: string;
+    hot_value?: number;
+    hot_value_desc?: string;
+    answer_cnt?: number;
+  }
+
+  const API_BASE = 'https://60s.viki.moe/v2/';
+  const CACHE_TTL = 10 * 60 * 1000;
+  const MAX_ITEMS = 10;
+
+  const listEl = document.getElementById('hot-list');
+  const tabs = Array.from(document.querySelectorAll<HTMLElement>('.hot-tab'));
+  const refreshBtn = document.getElementById('hot-refresh');
+  let current: string = tabs[0]?.dataset.source || 'weibo';
+
+  function formatHot(n: number | undefined): string {
+    if (typeof n !== 'number' || Number.isNaN(n)) return '';
+    if (n >= 100000000) return (n / 100000000).toFixed(1) + '亿';
+    if (n >= 10000) return Math.round(n / 10000) + '万';
+    return String(n);
+  }
+
+  function normalize(source: string, item: RawItem): HotItem {
+    let hot = '';
+    if (source === 'zhihu') {
+      hot = item.hot_value_desc || (item.answer_cnt ? item.answer_cnt + ' 回答' : '');
+    } else {
+      hot = formatHot(item.hot_value);
+    }
+    return { title: item.title || '', link: item.link || '#', hot };
+  }
+
+  function readCache(source: string): HotItem[] | null {
+    try {
+      const raw = sessionStorage.getItem('hot:' + source);
+      if (!raw) return null;
+      const data = JSON.parse(raw) as { t: number; items: HotItem[] };
+      if (!data || !Array.isArray(data.items) || Date.now() - data.t > CACHE_TTL) return null;
+      return data.items;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeCache(source: string, items: HotItem[]): void {
+    try {
+      sessionStorage.setItem('hot:' + source, JSON.stringify({ t: Date.now(), items }));
+    } catch {
+      /* storage unavailable */
+    }
+  }
+
+  function showState(text: string, isError: boolean): void {
+    if (!listEl) return;
+    listEl.replaceChildren();
+    const li = document.createElement('li');
+    li.className = isError ? 'hot-state hot-error' : 'hot-state';
+    li.textContent = text;
+    listEl.appendChild(li);
+  }
+
+  function render(items: HotItem[]): void {
+    if (!listEl) return;
+    if (!items.length) {
+      showState('暂时没有获取到热点', true);
+      return;
+    }
+    listEl.replaceChildren();
+    items.forEach((item: HotItem, i: number) => {
+      const li = document.createElement('li');
+      li.className = 'hot-item';
+
+      const rank = document.createElement('span');
+      rank.className = 'hot-rank';
+      rank.dataset.rank = String(i + 1);
+      rank.textContent = String(i + 1);
+
+      const link = document.createElement('a');
+      link.className = 'hot-title';
+      link.href = item.link;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = item.title;
+
+      const meta = document.createElement('span');
+      meta.className = 'hot-meta';
+      meta.textContent = item.hot;
+
+      li.append(rank, link, meta);
+      listEl.appendChild(li);
+    });
+  }
+
+  async function load(source: string, force: boolean = false): Promise<void> {
+    current = source;
+    tabs.forEach((t: HTMLElement) =>
+      t.setAttribute('aria-selected', String(t.dataset.source === source)),
+    );
+
+    if (!force) {
+      const cached = readCache(source);
+      if (cached) {
+        render(cached);
+        return;
+      }
+    }
+
+    showState('正在获取热点…', false);
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    try {
+      const res = await fetch(API_BASE + source, {
+        headers: { Accept: 'application/json' },
+        signal: controller.signal,
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = (await res.json()) as { code?: number; data?: RawItem[] };
+      if (!json || json.code !== 200 || !Array.isArray(json.data)) throw new Error('bad payload');
+      const items = json.data.slice(0, MAX_ITEMS).map((it: RawItem) => normalize(source, it));
+      writeCache(source, items);
+      render(items);
+    } catch {
+      showState('热点暂时获取不到，请稍后再试', true);
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  tabs.forEach((tab: HTMLElement) => {
+    tab.addEventListener('click', () => {
+      const src = tab.dataset.source;
+      if (src) void load(src);
+    });
+  });
+
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', () => void load(current, true));
+  }
+
+  if (listEl) void load(current, false);
+</script>

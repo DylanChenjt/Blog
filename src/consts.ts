@@ -4,9 +4,9 @@
  * Use the real URL you deploy to (Cloudflare Pages gives you a
  * `*.pages.dev` URL, or your own custom domain).
  */
-export const SITE_TITLE = 'My Blog';
+export const SITE_TITLE = "Dylan's Blog";
 export const SITE_DESCRIPTION =
   'Notes on science, technology, literature and the things worth remembering.';
-export const AUTHOR = 'Your Name';
+export const AUTHOR = 'Dylan';
 export const SITE_URL = 'https://dylanchenjt.cc.cd';
 export const LOCALE = 'en';

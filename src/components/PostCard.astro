@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { readingMinutes } from '../utils/reading';
 
 interface Props {
   post: CollectionEntry<'blog'>;
@@ -7,6 +8,7 @@ interface Props {
 
 const { post } = Astro.props;
 const date = post.data.pubDate;
+const minutes = readingMinutes(post.body);
 const readableDate = date.toLocaleDateString('en-US', {
   year: 'numeric',
   month: '2-digit',
@@ -33,6 +35,12 @@ const href = `/blog/${post.id}/`;
               <path d="M4 6h16v12H4z" /><path d="M4 10h16" />
             </svg>
             {post.data.category}
+          </span>
+          <span class="badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M5 4h14v16H5z" /><path d="M8 9h8M8 13h8M8 17h5" />
+            </svg>
+            {minutes} 分钟阅读
           </span>
         </span>
       </div>
