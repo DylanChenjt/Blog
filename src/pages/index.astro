@@ -11,9 +11,18 @@ const posts = (await getCollection('blog')).sort(
 const recentPosts = posts.slice(0, 5);
 ---
 
-<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} preloadHero={true}>
   <section class="hero" aria-label="Introduction">
-    <img class="hero-avatar" src="/images/avatar.webp" alt={`Portrait of ${AUTHOR}`} />
+    <img
+      class="hero-avatar"
+      src="/images/avatar.webp"
+      srcset="/images/avatar-sm.webp 272w, /images/avatar.webp 512w"
+      sizes="136px"
+      width="136"
+      height="136"
+      alt={`Portrait of ${AUTHOR}`}
+      fetchpriority="high"
+    />
     <div class="hero-card">
       <span class="quote-mark" aria-hidden="true">“</span>
       <blockquote>Something new, something else.</blockquote>

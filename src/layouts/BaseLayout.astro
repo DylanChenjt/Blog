@@ -5,6 +5,7 @@ import {
   SITE_TITLE,
   SITE_DESCRIPTION,
   SITE_URL,
+  AUTHOR,
   LOCALE,
 } from '../consts';
 import '../styles/global.css';
@@ -15,6 +16,9 @@ interface Props {
   ogType?: 'website' | 'article';
   pubDate?: Date;
   noIndex?: boolean;
+  ogImage?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  preloadHero?: boolean;
 }
 
 const {
@@ -23,10 +27,26 @@ const {
   ogType = 'website',
   pubDate,
   noIndex = false,
+  ogImage = '/og-image.jpg',
+  jsonLd,
+  preloadHero = false,
 } = Astro.props;
 
 const pageTitle = title === SITE_TITLE ? title : `${title} · ${SITE_TITLE}`;
 const canonicalURL = new URL(Astro.url.pathname, SITE_URL).href;
+const ogImageURL = new URL(ogImage, SITE_URL).href;
+
+const websiteLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_TITLE,
+  url: SITE_URL,
+  description: SITE_DESCRIPTION,
+  author: { '@type': 'Person', name: AUTHOR },
+};
+const ldItems = jsonLd
+  ? [websiteLd, ...(Array.isArray(jsonLd) ? jsonLd : [jsonLd])]
+  : [websiteLd];
 ---
 
 <!doctype html>
@@ -36,8 +56,31 @@ const canonicalURL = new URL(Astro.url.pathname, SITE_URL).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <meta name="author" content={AUTHOR} />
+    <meta name="theme-color" content="#1c1d1f" />
     <link rel="canonical" href={canonicalURL} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://60s.viki.moe" crossorigin />
+    {
+      preloadHero && (
+        <>
+          <link
+            rel="preload"
+            as="image"
+            href="/images/cover.webp"
+            media="(min-width: 701px)"
+            fetchpriority="high"
+          />
+          <link
+            rel="preload"
+            as="image"
+            href="/images/cover-sm.webp"
+            media="(max-width: 700px)"
+            fetchpriority="high"
+          />
+        </>
+      )
+    }
     <link
       rel="alternate"
       type="application/rss+xml"
@@ -50,11 +93,18 @@ const canonicalURL = new URL(Astro.url.pathname, SITE_URL).href;
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImageURL} />
 
     {pubDate && <meta property="article:published_time" content={pubDate.toISOString()} />}
     {noIndex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="generator" content={Astro.generator} />
+    {ldItems.map((item) => (
+      <script type="application/ld+json" set:html={JSON.stringify(item)} />
+    ))}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

@@ -71,9 +71,11 @@ npm run preview   # 本地预览构建产物
 ```text
 my-blog/
 ├── public/
-│   ├── images/
+│   ├── images/                 # cover.webp / cover-sm.webp / avatar.webp / avatar-sm.webp
 │   ├── favicon.svg
-│   └── favicon.ico
+│   ├── og-image.jpg            # 社交分享预览图（1200×630）
+│   ├── robots.txt              # 允许收录并指向 sitemap
+│   └── _headers                # Cloudflare 静态资源响应头（安全头 + 缓存）
 ├── src/
 │   ├── components/
 │   │   ├── Header.astro        # 导航（自动高亮当前页）

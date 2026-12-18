@@ -13,22 +13,24 @@ const sources = [
   </div>
 
   <div class="hot-panel">
-    <div class="hot-tabs" role="tablist" aria-label="热点来源">
-      {
-        sources.map((s, i) => (
-          <button
-            type="button"
-            class="hot-tab"
-            role="tab"
-            id={`hot-tab-${s.id}`}
-            data-source={s.id}
-            aria-selected={i === 0 ? 'true' : 'false'}
-            aria-controls="hot-list"
-          >
-            {s.label}
-          </button>
-        ))
-      }
+    <div class="hot-tabs">
+      <div class="hot-tablist" role="tablist" aria-label="热点来源">
+        {
+          sources.map((s, i) => (
+            <button
+              type="button"
+              class="hot-tab"
+              role="tab"
+              id={`hot-tab-${s.id}`}
+              data-source={s.id}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              aria-controls="hot-list"
+            >
+              {s.label}
+            </button>
+          ))
+        }
+      </div>
       <button type="button" class="hot-refresh" id="hot-refresh" aria-label="刷新热点" title="刷新">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <path d="M20 12a8 8 0 1 1-2.3-5.6" />
