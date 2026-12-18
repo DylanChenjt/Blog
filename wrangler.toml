@@ -1,10 +1,15 @@
-# Cloudflare Workers deployment for this static Astro blog.
+# Cloudflare Workers deployment for this Astro blog.
 # The Workers Builds "Deploy command" is `npx wrangler deploy`.
 #Workers Builds 的「部署命令」是 `npx wrangler deploy`。
 
 name = "blog"
+main = "worker/index.js"
 compatibility_date = "2026-11-29"
 
 [assets]
 directory = "./dist"
+binding = "ASSETS"
 not_found_handling = "404-page"
+# All requests go through the worker first; the worker handles /api/* itself
+# and forwards everything else to the static assets binding.
+run_worker_first = true

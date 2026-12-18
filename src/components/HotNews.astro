@@ -1,15 +1,18 @@
 ---
 const sources = [
-  { id: 'weibo', label: '微博热搜' },
-  { id: 'zhihu', label: '知乎热榜' },
-  { id: 'toutiao', label: '头条热榜' },
+  { id: 'weibo', label: '微博热搜', kind: '60s' },
+  { id: 'zhihu', label: '知乎热榜', kind: '60s' },
+  { id: 'toutiao', label: '头条热榜', kind: '60s' },
+  { id: 'x', label: 'X 趋势', kind: 'api' },
+  { id: 'youtube', label: 'YouTube 热门', kind: 'api' },
+  { id: 'spotify', label: 'Spotify Top 50', kind: 'api' },
 ];
 ---
 
 <section id="hot" class="hot-news" aria-labelledby="hot-heading">
   <div class="section-heading">
     <h2 id="hot-heading">热点新闻</h2>
-    <span class="hot-source">实时热榜 · 60s API</span>
+    <span class="hot-source">实时热榜 · 国内外</span>
   </div>
 
   <div class="hot-panel">
@@ -23,6 +26,7 @@ const sources = [
               role="tab"
               id={`hot-tab-${s.id}`}
               data-source={s.id}
+              data-kind={s.kind}
               aria-selected={i === 0 ? 'true' : 'false'}
               aria-controls="hot-list"
             >
@@ -75,7 +79,7 @@ const sources = [
     return String(n);
   }
 
-  function normalize(source: string, item: RawItem): HotItem {
+  function normalize60s(source: string, item: RawItem): HotItem {
     let hot = '';
     if (source === 'zhihu') {
       hot = item.hot_value_desc || (item.answer_cnt ? item.answer_cnt + ' 回答' : '');
@@ -146,6 +150,30 @@ const sources = [
     });
   }
 
+  async function fetch60s(source: string, signal: AbortSignal): Promise<HotItem[]> {
+    const res = await fetch(API_BASE + source, {
+      headers: { Accept: 'application/json' },
+      signal,
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = (await res.json()) as { code?: number; data?: RawItem[] };
+    if (!json || json.code !== 200 || !Array.isArray(json.data)) throw new Error('bad payload');
+    return json.data.slice(0, MAX_ITEMS).map((it: RawItem) => normalize60s(source, it));
+  }
+
+  async function fetchApi(source: string, force: boolean, signal: AbortSignal): Promise<HotItem[]> {
+    const url = '/api/hot?source=' + encodeURIComponent(source) + (force ? '&refresh=1' : '');
+    const res = await fetch(url, { headers: { Accept: 'application/json' }, signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = (await res.json()) as { items?: Partial<HotItem>[] };
+    if (!json || !Array.isArray(json.items)) throw new Error('bad payload');
+    return json.items.slice(0, MAX_ITEMS).map((it: Partial<HotItem>) => ({
+      title: it.title || '',
+      link: it.link || '#',
+      hot: it.hot || '',
+    }));
+  }
+
   async function load(source: string, force: boolean = false): Promise<void> {
     current = source;
     tabs.forEach((t: HTMLElement) =>
@@ -162,17 +190,14 @@ const sources = [
 
     showState('正在获取热点…', false);
 
+    const kind = tabs.find((t: HTMLElement) => t.dataset.source === source)?.dataset.kind || '60s';
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 8000);
     try {
-      const res = await fetch(API_BASE + source, {
-        headers: { Accept: 'application/json' },
-        signal: controller.signal,
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const json = (await res.json()) as { code?: number; data?: RawItem[] };
-      if (!json || json.code !== 200 || !Array.isArray(json.data)) throw new Error('bad payload');
-      const items = json.data.slice(0, MAX_ITEMS).map((it: RawItem) => normalize(source, it));
+      const items =
+        kind === 'api'
+          ? await fetchApi(source, force, controller.signal)
+          : await fetch60s(source, controller.signal);
       writeCache(source, items);
       render(items);
     } catch {
