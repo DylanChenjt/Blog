@@ -11,7 +11,7 @@
 | 功能 | 说明 |
 | --- | --- |
 | 文章系统 | Markdown + Content Layer，frontmatter 由 Zod 校验 |
-| 首页 | 全屏 hero、热点新闻（60s API）、最新文章卡片 |
+| 首页 | 全屏 hero、热点新闻（微博/知乎/头条 + X/YouTube/Spotify）、最新文章卡片 |
 | 归档 | `/archive/` 按年份分组，每页 10 篇，自动分页 |
 | 标签 | `/tags/` 标签云 + `/tags/<tag>/` 标签详情页 |
 | 站内搜索 | `/search/` 纯前端搜索，索引来自构建时生成的 `/search-index.json` |
@@ -96,7 +96,24 @@ npm_config_registry=https://registry.npmjs.org npx -y npm@10.9.2 install <包名
 
 ---
 
-## 5. 项目结构
+## 5. 热点新闻数据源
+
+首页「热点新闻」有 6 个标签页：
+
+| 来源 | 数据接口 | 说明 |
+| --- | --- | --- |
+| 微博热搜 / 知乎热榜 / 头条热榜 | `https://60s.viki.moe/v2/`（浏览器直连） | 60s API，无需代理 |
+| X 趋势 | `/api/hot?source=x` | Worker 抓取 getdaytrends（美国区），失败时回退 trends24 |
+| YouTube 热门 | `/api/hot?source=youtube` | Worker 依次尝试 Invidious 公共实例（美国区） |
+| Spotify Top 50 | `/api/hot?source=spotify` | Worker 抓取 Spotify 官方 Top 50 Global 歌单嵌入页 |
+
+国外三个来源由 `worker/index.js`（Cloudflare Worker）在服务端抓取并归一化为 `{title, link, hot}`，带 10 分钟边缘缓存，浏览器只请求同域的 `/api/hot`，因此不受跨域限制。`wrangler.toml` 里 `main = "worker/index.js"`、`run_worker_first = true`，非 `/api/*` 请求原样交给 `env.ASSETS` 提供静态文件。
+
+注意：这三个国外源依赖第三方页面/公共实例，页面改版或实例失效时对应标签会显示「热点暂时获取不到，请稍后再试」，不影响其他标签。
+
+---
+
+## 6. 项目结构
 
 ```text
 my-blog/
@@ -138,6 +155,7 @@ my-blog/
 │   ├── styles/global.css       # 全部视觉样式与设计变量
 │   ├── consts.ts               # 站点配置（标题、网址、Giscus 等）
 │   └── content.config.ts       # 内容集合 + 类型校验
+├── worker/index.js             # Worker：/api/hot 代理 X / YouTube / Spotify
 ├── astro.config.mjs            # site、sitemap、KaTeX 的 unified 配置
 ├── wrangler.toml               # Workers 静态资源部署配置
 ├── package.json
@@ -148,7 +166,7 @@ my-blog/
 
 ---
 
-## 6. 如何发表一篇文章
+## 7. 如何发表一篇文章
 
 在 `src/content/blog/` 新建一个 `.md` 文件即可，不需要改首页代码。
 
@@ -183,7 +201,7 @@ draft: false
 
 ---
 
-## 7. 评论（Giscus）如何启用
+## 8. 评论（Giscus）如何启用
 
 评论组件已经写好，但需要你在 GitHub 上完成两步（需要仓库管理员权限，我无法代劳）：
 
@@ -195,7 +213,7 @@ draft: false
 
 ---
 
-## 8. 访问量计数
+## 9. 访问量计数
 
 页脚的数字来自 [abacus](https://abacus.jasoncameron.dev) 的免费计数接口（无后端、无账号）：
 
@@ -205,7 +223,7 @@ draft: false
 
 ---
 
-## 9. 定制你的博客
+## 10. 定制你的博客
 
 | 想改什么 | 改哪里 |
 | --- | --- |
@@ -220,7 +238,7 @@ draft: false
 
 ---
 
-## 10. 部署（GitHub + Cloudflare Workers）
+## 11. 部署（GitHub + Cloudflare Workers）
 
 当前实际部署方式：
 
@@ -253,20 +271,20 @@ env -u https_proxy -u http_proxy -u HTTPS_PROXY -u HTTP_PROXY git push origin ma
 4. `package-lock.json` 必须用 npm 10.9.2 在官方 registry 下生成（包含 musl 平台可选依赖），不要手工合并，也不要用 npm 11 重新生成。
 5. 在 Worker → Settings → Domains & Routes → Add Custom Domain 绑定 `dylanchenjt.cc.cd`。
 
-### 10.1 绑定 www 子域（待完成）
+### 11.1 绑定 www 子域（待完成）
 
 目前 `www.dylanchenjt.cc.cd` 还没有解析。推荐做法（任选其一）：
 
 - **简单**：在 Cloudflare 的域名 DNS 里给 `www` 加一条 CNAME，指向 `dylanchenjt.cc.cd`（开启代理），并在 Worker 的 Domains & Routes 里把 `www.dylanchenjt.cc.cd` 也加为 Custom Domain。
 - **规范**：只让根域名提供服务，给 `www` 加一条 Redirect Rule（Rules → Redirect Rules），301 跳转到 `https://dylanchenjt.cc.cd/$1`，保持 SEO 权重集中。
 
-### 10.2 域名续期
+### 11.2 域名续期
 
 域名通过 DNSHE 注册，免费域名有效期 1 年，到期前 180 天内可以续期。请在到期前登录 DNSHE 完成续期。
 
 ---
 
-## 11. 故障排查
+## 12. 故障排查
 
 | 现象 | 原因与处理 |
 | --- | --- |
@@ -280,6 +298,6 @@ env -u https_proxy -u http_proxy -u HTTPS_PROXY -u HTTP_PROXY git push origin ma
 | Cloudflare 构建时 Node 版本错误 | 确认构建环境变量 `NODE_VERSION=24.11.1` 已添加 |
 | 改完代码但 Cloudflare 没更新 | 需要触发一次**新部署**（推送新提交或在面板 Create deployment），旧部署的「重试」会复用旧 commit |
 | 页脚访问量显示 `—` | abacus 接口暂时不可用或被浏览器拦截，属正常降级 |
-| 评论区不显示 | 按第 7 节开启 Discussions 并填写 `GISCUS.categoryId` |
+| 评论区不显示 | 按第 8 节开启 Discussions 并填写 `GISCUS.categoryId` |
 
 初学者逐概念讲解见 [LEARNING.md](./LEARNING.md)。

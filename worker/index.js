@@ -85,19 +85,20 @@ function parseTrends24(html) {
 function parseGetDayTrends(html) {
   const items = [];
   const seen = new Set();
-  const re =
-    /<a[^>]+href="\/united-states\/trend\/[^"]+"[^>]*>([\s\S]*?)<\/a>([\s\S]{0,400})/gi;
+  const re = /<a[^>]+href="\/united-states\/trend\/[^"]+"[^>]*>([\s\S]*?)<\/a>/gi;
   let m;
   while ((m = re.exec(html)) && items.length < 20) {
     const title = cleanTitle(m[1]);
     if (!title || seen.has(title)) continue;
     seen.add(title);
-    const tail = m[2] || '';
-    const count = tail.match(/class="stats"[^>]*>([^<]+)</);
+    // The tweet count sits near the link in the same row; search a window
+    // after the anchor so markup changes around it don't break the parse.
+    const tail = html.slice(m.index, m.index + 900);
+    const count = tail.match(/([\d.,]+\s*[KMB]?)\s*tweets?/i);
     items.push({
       title,
       link: 'https://x.com/search?q=' + encodeURIComponent(title),
-      hot: count ? cleanTitle(count[1]).replace(/\s*tweets?$/i, '') : '',
+      hot: count ? count[1].replace(/\s+/g, '') : '',
     });
   }
   return items;
@@ -105,8 +106,8 @@ function parseGetDayTrends(html) {
 
 async function fetchXTrends() {
   const candidates = [
-    { url: 'https://trends24.in/united-states/', parse: parseTrends24 },
     { url: 'https://getdaytrends.com/united-states/', parse: parseGetDayTrends },
+    { url: 'https://trends24.in/united-states/', parse: parseTrends24 },
   ];
   for (const src of candidates) {
     try {
