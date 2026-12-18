@@ -260,9 +260,9 @@ env -u https_proxy -u http_proxy -u HTTPS_PROXY -u HTTP_PROXY git push origin ma
 - **简单**：在 Cloudflare 的域名 DNS 里给 `www` 加一条 CNAME，指向 `dylanchenjt.cc.cd`（开启代理），并在 Worker 的 Domains & Routes 里把 `www.dylanchenjt.cc.cd` 也加为 Custom Domain。
 - **规范**：只让根域名提供服务，给 `www` 加一条 Redirect Rule（Rules → Redirect Rules），301 跳转到 `https://dylanchenjt.cc.cd/$1`，保持 SEO 权重集中。
 
-### 10.2 域名续期提醒
+### 10.2 域名续期
 
-域名通过 DNSHE 注册，免费域名有效期 1 年，到期前 180 天内可以续期。已创建一个每季度一次的提醒自动化（首次 2027-06-01），到期前记得登录 DNSHE 续期；如果实际到期日不同，告诉我调整提醒时间。
+域名通过 DNSHE 注册，免费域名有效期 1 年，到期前 180 天内可以续期。请在到期前登录 DNSHE 完成续期。
 
 ---
 
