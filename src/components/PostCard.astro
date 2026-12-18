@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { readingMinutes } from '../utils/reading';
+import { postHref, tagSlug } from '../utils/posts';
 
 interface Props {
   post: CollectionEntry<'blog'>;
@@ -15,12 +16,15 @@ const readableDate = date.toLocaleDateString('en-US', {
   day: '2-digit',
   timeZone: 'UTC',
 });
-const href = `/blog/${post.id}/`;
+const href = postHref(post);
+const coverStyle = post.data.cover
+  ? `background-image: linear-gradient(rgba(12, 20, 28, 0.2), rgba(20, 24, 30, 0.78)), url('${post.data.cover}')`
+  : undefined;
 ---
 
 <article class="post-card">
   <a href={href}>
-    <div class="post-cover">
+    <div class="post-cover" style={coverStyle}>
       <div class="badge-row">
         <span class="badge">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -51,6 +55,19 @@ const href = `/blog/${post.id}/`;
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
       <path d="M4 5h16v14H4z" /><path d="M8 9h8M8 13h8M8 17h5" />
     </svg>
-    <p>{post.data.description}</p>
+    <div class="post-card-text">
+      <p>{post.data.description}</p>
+      {
+        post.data.tags.length > 0 && (
+          <div class="card-tags">
+            {post.data.tags.map((tag) => (
+              <a class="tag-chip" href={`/tags/${tagSlug(tag)}/`}>
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
   </div>
 </article>

@@ -1,7 +1,9 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import Comments from '../components/Comments.astro';
 import type { CollectionEntry } from 'astro:content';
 import { readingMinutes } from '../utils/reading';
+import { postHref, tagSlug } from '../utils/posts';
 import { AUTHOR, SITE_TITLE, SITE_URL } from '../consts';
 
 interface NavLink {
@@ -9,13 +11,21 @@ interface NavLink {
   href: string;
 }
 
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
 interface Props {
   post: CollectionEntry<'blog'>;
   prev?: NavLink;
   next?: NavLink;
+  headings?: Heading[];
+  related?: CollectionEntry<'blog'>[];
 }
 
-const { post, prev, next } = Astro.props;
+const { post, prev, next, headings = [], related = [] } = Astro.props;
 const minutes = readingMinutes(post.body);
 const date = post.data.pubDate;
 const isoDate = date.toISOString().slice(0, 10);
@@ -25,6 +35,8 @@ const readableDate = date.toLocaleDateString('en-US', {
   day: 'numeric',
   timeZone: 'UTC',
 });
+const postUrl = new URL(postHref(post), SITE_URL).href;
+const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -35,9 +47,18 @@ const jsonLd = {
   dateModified: date.toISOString(),
   author: { '@type': 'Person', name: AUTHOR },
   publisher: { '@type': 'Organization', name: SITE_TITLE },
-  mainEntityOfPage: new URL(`/blog/${post.id}/`, SITE_URL).href,
+  mainEntityOfPage: postUrl,
   image: new URL('/og-image.jpg', SITE_URL).href,
 };
+
+function formatShortDate(d: Date): string {
+  return d.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+}
 ---
 
 <BaseLayout
@@ -60,6 +81,8 @@ const jsonLd = {
       <p class="post-lede">{post.data.description}</p>
     </header>
 
+    {post.data.cover && <img class="post-banner" src={post.data.cover} alt="" />}
+
     <aside class="summary-box" aria-label="Summary">
       <span class="summary-label">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="14" height="14" aria-hidden="true">
@@ -70,8 +93,58 @@ const jsonLd = {
       <p>{post.data.description}</p>
     </aside>
 
+    {
+      toc.length >= 2 && (
+        <nav class="toc" aria-labelledby="toc-heading">
+          <h2 id="toc-heading" class="toc-title">目录</h2>
+          <ol class="toc-list">
+            {toc.map((h) => (
+              <li class={`toc-item toc-depth-${h.depth}`}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+
     <div class="prose">
       <slot />
+    </div>
+
+    {
+      post.data.tags.length > 0 && (
+        <div class="post-tags" aria-label="Tags">
+          {post.data.tags.map((tag) => (
+            <a class="tag-chip" href={`/tags/${tagSlug(tag)}/`}>
+              #{tag}
+            </a>
+          ))}
+        </div>
+      )
+    }
+
+    <div class="share-row">
+      <span class="share-label">分享</span>
+      <button type="button" class="share-btn" id="copy-link" data-url={postUrl}>
+        复制链接
+      </button>
+      <a
+        class="share-btn"
+        href={`https://service.weibo.com/share/share.php?url=${encodeURIComponent(postUrl)}&title=${encodeURIComponent(post.data.title)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        微博
+      </a>
+      <a
+        class="share-btn"
+        href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(postUrl)}&text=${encodeURIComponent(post.data.title)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        X
+      </a>
     </div>
 
     <footer class="post-footer">
@@ -95,5 +168,45 @@ const jsonLd = {
       </nav>
       <p class="back-link"><a href="/archive">← All posts</a></p>
     </footer>
+
+    {
+      related.length > 0 && (
+        <section class="related" aria-labelledby="related-heading">
+          <div class="section-heading">
+            <h2 id="related-heading">相关文章</h2>
+          </div>
+          <ul class="related-list">
+            {related.map((p) => (
+              <li>
+                <a href={postHref(p)}>{p.data.title}</a>
+                <time datetime={p.data.pubDate.toISOString().slice(0, 10)}>
+                  {formatShortDate(p.data.pubDate)}
+                </time>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <Comments />
   </article>
+
+  <script>
+    const copyBtn = document.getElementById('copy-link');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const url = copyBtn.getAttribute('data-url') || location.href;
+        try {
+          await navigator.clipboard.writeText(url);
+          copyBtn.textContent = '已复制 ✓';
+        } catch {
+          copyBtn.textContent = '复制失败';
+        }
+        window.setTimeout(() => {
+          copyBtn.textContent = '复制链接';
+        }, 1600);
+      });
+    }
+  </script>
 </BaseLayout>

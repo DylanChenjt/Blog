@@ -5,47 +5,52 @@ import { AUTHOR } from '../consts';
 
 <BaseLayout
   title="About"
-  description={`About ${AUTHOR} and what this site is for.`}
+  description={`关于 ${AUTHOR} 和这个博客。`}
 >
   <header class="page-header">
     <p class="eyebrow">About</p>
-    <h1>A little background.</h1>
+    <h1>关于我，和这个博客。</h1>
     <p class="intro">
-      I write here to think more clearly and to keep track of what I learn.
+      写下来，是为了把想法想得更清楚，也为了不把它们忘掉。
     </p>
   </header>
 
   <div class="about-body">
     <p>
-      Hello — I'm {AUTHOR}. This is my small corner of the web: a place for
-      personal writing, learning notes, and the occasional project log.
+      你好，我是 {AUTHOR}。这里是我的个人博客，用来存放平时写下的笔记、读书心得和一些还没成熟的想法。
     </p>
 
-    <h2>What I write about</h2>
+    <h2>我关心什么</h2>
     <ul>
-      <li>Technology — programming, the web, AI and networks</li>
-      <li>Science — physics, mathematics and the natural world</li>
-      <li>Literature and philosophy — books, ideas and reading notes</li>
-      <li>Projects — things I build and what they taught me</li>
+      <li><strong>物理</strong> —— 那些用几个公式就能解释清楚的奇妙现象</li>
+      <li><strong>技术</strong> —— 编程、Web、AI，以及亲手做出东西的乐趣</li>
+      <li><strong>文学</strong> —— 读到好句子时想停下来抄一遍的那种书</li>
+      <li><strong>想法</strong> —— 还没想明白，但值得反复琢磨的问题</li>
     </ul>
 
-    <h2>Why a digital garden</h2>
+    <h2>为什么写博客</h2>
     <p>
-      I'm not interested in publishing on a schedule. Some notes will be short
-      and unfinished, and some will grow over time. The point is to keep
-      learning in public and to make ideas easier to revisit.
+      社交平台上的内容消失得太快。我希望有一个属于自己的地方，文章是一篇篇 Markdown 文件，
+      存在自己的仓库里，可以随时修改、整理和重新阅读。写得慢一点没关系，重要的是写下来的东西能留下来。
     </p>
 
-    <h2>How this site is built</h2>
+    <h2>这个网站是怎么做的</h2>
     <p>
-      It's a static site built with Astro. Every article is a Markdown file, so
-      the words stay separate from the design. That makes the site fast, easy
-      to back up, and simple to move somewhere else in the future.
+      它用 <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a>
+      构建，是一份纯静态站点；部署在 Cloudflare Workers 上，绑定了我自己的域名。
+      没有后端，也没有数据库，所有文章在构建时生成 HTML。
+      具体的实现记录在<a href="/blog/building-this-blog/">这篇文章</a>里。
     </p>
 
+    <h2>找到我</h2>
+    <ul>
+      <li>GitHub：<a href="https://github.com/DylanChenjt" target="_blank" rel="noopener noreferrer">@DylanChenjt</a></li>
+      <li>订阅：<a href="/rss.xml">RSS</a></li>
+      <li>浏览：<a href="/archive">归档</a> · <a href="/tags">标签</a> · <a href="/search">搜索</a></li>
+    </ul>
+
     <p>
-      If you'd like to follow along, subscribe to the
-      <a href="/rss.xml">RSS feed</a> or browse the <a href="/archive">archive</a>.
+      如果这里有什么让你觉得有意思，欢迎在文章下面留言，或者通过 GitHub 找到我。
     </p>
   </div>
 </BaseLayout>

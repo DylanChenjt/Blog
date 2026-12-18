@@ -9,6 +9,7 @@ import {
   LOCALE,
 } from '../consts';
 import '../styles/global.css';
+import 'katex/dist/katex.min.css';
 
 interface Props {
   title?: string;
@@ -127,5 +128,29 @@ const ldItems = jsonLd
         </svg>
       </a>
     </div>
+
+    <script>
+      // Add a "copy" button to every fenced code block.
+      document.querySelectorAll<HTMLElement>('.prose pre').forEach((pre) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'copy-btn';
+        btn.setAttribute('aria-label', 'Copy code');
+        btn.textContent = '复制';
+        btn.addEventListener('click', async () => {
+          const code = pre.querySelector('code')?.innerText ?? '';
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.textContent = '已复制';
+          } catch {
+            btn.textContent = '复制失败';
+          }
+          window.setTimeout(() => {
+            btn.textContent = '复制';
+          }, 1600);
+        });
+        pre.appendChild(btn);
+      });
+    </script>
   </body>
 </html>

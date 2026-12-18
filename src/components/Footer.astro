@@ -6,11 +6,28 @@ const year = new Date().getFullYear();
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <span>© {year} {AUTHOR} · {SITE_TITLE}</span>
+    <span>© {year} {AUTHOR} · {SITE_TITLE} · 访问 <span id="site-pv">—</span> 次</span>
     <nav class="footer-nav" aria-label="Footer navigation">
       <a href="/">Home</a>
       <a href="/archive">Archive</a>
+      <a href="/tags">Tags</a>
+      <a href="/search">Search</a>
       <a href="/rss.xml">RSS</a>
     </nav>
   </div>
 </footer>
+
+<script>
+  // Lightweight site visit counter (abacus.jasoncameron.dev — free, no backend).
+  const pv = document.getElementById('site-pv');
+  if (pv) {
+    fetch('https://abacus.jasoncameron.dev/hit/dylan-blog/site-pv')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('counter'))))
+      .then((data: { value?: number }) => {
+        if (typeof data.value === 'number') pv.textContent = data.value.toLocaleString();
+      })
+      .catch(() => {
+        pv.textContent = '—';
+      });
+  }
+</script>

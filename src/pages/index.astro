@@ -1,13 +1,11 @@
 ---
-import { getCollection } from 'astro:content';
+import { getPublishedPosts } from '../utils/posts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
 import HotNews from '../components/HotNews.astro';
 import { SITE_TITLE, SITE_DESCRIPTION, AUTHOR } from '../consts';
 
-const posts = (await getCollection('blog')).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const posts = await getPublishedPosts();
 const recentPosts = posts.slice(0, 5);
 ---
 

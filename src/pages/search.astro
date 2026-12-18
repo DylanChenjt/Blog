@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Search" description="Search posts on this blog.">
+  <header class="page-header">
+    <p class="eyebrow">Search</p>
+    <h1>Search</h1>
+    <p class="intro">Type a keyword to search every post.</p>
+  </header>
+
+  <div class="search-box">
+    <input
+      id="search-input"
+      type="search"
+      placeholder="搜索文章…"
+      autocomplete="off"
+      aria-label="搜索文章"
+    />
+  </div>
+  <p class="search-status" id="search-status" aria-live="polite">正在加载…</p>
+  <ul class="search-results" id="search-results"></ul>
+
+  <script>
+    interface IndexItem {
+      title: string;
+      description: string;
+      category: string;
+      tags: string[];
+      date: string;
+      url: string;
+      text: string;
+    }
+
+    const input = document.getElementById('search-input') as HTMLInputElement | null;
+    const resultsEl = document.getElementById('search-results');
+    const statusEl = document.getElementById('search-status');
+    let index: IndexItem[] = [];
+
+    function normalize(s: string): string {
+      return s.toLowerCase();
+    }
+
+    function render(list: IndexItem[]): void {
+      if (!resultsEl) return;
+      resultsEl.replaceChildren();
+      for (const item of list) {
+        const li = document.createElement('li');
+        li.className = 'search-result';
+
+        const a = document.createElement('a');
+        a.href = item.url;
+        a.className = 'search-title';
+        a.textContent = item.title;
+
+        const meta = document.createElement('p');
+        meta.className = 'search-meta';
+        meta.textContent =
+          item.date +
+          ' · ' +
+          item.category +
+          (item.tags.length ? ' · ' + item.tags.map((t) => '#' + t).join(' ') : '');
+
+        const desc = document.createElement('p');
+        desc.className = 'search-desc';
+        desc.textContent = item.description;
+
+        li.append(a, meta, desc);
+        resultsEl.appendChild(li);
+      }
+    }
+
+    function search(q: string): void {
+      if (!statusEl) return;
+      const tokens = normalize(q).split(/\s+/).filter(Boolean);
+      if (!tokens.length) {
+        render([]);
+        statusEl.textContent = `共 ${index.length} 篇文章`;
+        return;
+      }
+      const hits: { item: IndexItem; score: number }[] = [];
+      for (const item of index) {
+        const hay = normalize(
+          [item.title, item.description, item.category, item.tags.join(' '), item.text].join(' '),
+        );
+        let score = 0;
+        let ok = true;
+        for (const t of tokens) {
+          if (!hay.includes(t)) {
+            ok = false;
+            break;
+          }
+          if (normalize(item.title).includes(t)) score += 5;
+          if (normalize(item.description).includes(t)) score += 2;
+          if (item.tags.some((tag) => normalize(tag).includes(t))) score += 3;
+        }
+        if (ok) hits.push({ item, score });
+      }
+      hits.sort((a, b) => b.score - a.score);
+      const list = hits.map((h) => h.item);
+      render(list);
+      statusEl.textContent = list.length ? `找到 ${list.length} 篇` : '没有找到相关文章';
+    }
+
+    fetch('/search-index.json')
+      .then((r) => r.json())
+      .then((data: IndexItem[]) => {
+        index = data;
+        const q = new URLSearchParams(location.search).get('q') ?? '';
+        if (input && q) input.value = q;
+        search(q);
+      })
+      .catch(() => {
+        if (statusEl) statusEl.textContent = '搜索索引加载失败';
+      });
+
+    let timer: number | undefined;
+    input?.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (input) search(input.value);
+      }, 150);
+    });
+  </script>
+</BaseLayout>

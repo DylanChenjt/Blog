@@ -1,12 +1,10 @@
 import rss from '@astrojs/rss';
-import { getCollection } from 'astro:content';
 import type { APIContext } from 'astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { getPublishedPosts } from '../utils/posts';
 
 export async function GET(context: APIContext) {
-  const posts = (await getCollection('blog')).sort(
-    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-  );
+  const posts = await getPublishedPosts();
 
   return rss({
     title: SITE_TITLE,
@@ -17,7 +15,7 @@ export async function GET(context: APIContext) {
       description: post.data.description,
       pubDate: post.data.pubDate,
       link: `/blog/${post.id}/`,
-      categories: [post.data.category],
+      categories: [post.data.category, ...post.data.tags],
     })),
     customData: `<language>en-us</language>`,
   });
