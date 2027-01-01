@@ -5,6 +5,8 @@ pubDate: 2026-11-29
 category: "Thoughts"
 tags: ["Intro", "Writing"]
 cover: "/images/cover-hello.webp"
+pinned: true
+series: "想法与复盘"
 ---
 
 这是这个博客的第一篇文章。比起一篇正式的「开站宣言」，我更想把它当成一张便签，贴在门口，提醒自己为什么开始。

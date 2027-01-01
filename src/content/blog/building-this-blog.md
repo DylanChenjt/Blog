@@ -5,6 +5,7 @@ pubDate: 2026-12-18
 category: "Technology"
 tags: ["Astro", "Web", "Writing"]
 cover: "/images/cover-astro.webp"
+series: "技术手记"
 ---
 
 这个博客最初只是一个最简的 Astro 模板。后来我一点点把它改成了现在这个样子：深色玻璃拟态的外观、站内搜索、标签系统、文章目录、数学公式和代码块增强。这篇文章记录它现在的结构，以及过程中遇到的几个真实问题。

@@ -4,6 +4,7 @@ description: "透明任务栏、深色星空壁纸、屏幕正中的极简时钟
 pubDate: 2026-12-18
 category: "Technology"
 tags: ["Windows", "Desktop", "Customization"]
+series: "技术手记"
 ---
 
 桌面是我每天盯得最久的界面，所以它值得花点时间收拾干净。这次的目标很简单：任务栏透明、壁纸沉一点、屏幕正中只留一个时钟。不装主题包、不改系统文件、不牺牲稳定性——那种 Windows 一大更新就白屏的玩法，实在耗不起。

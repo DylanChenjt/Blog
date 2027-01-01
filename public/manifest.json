@@ -1,0 +1,23 @@
+{
+  "name": "Dylan's Blog",
+  "short_name": "Dylan",
+  "description": "记录物理、技术、文学，以及值得记住的想法。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "/images/avatar.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/avatar-sm.webp",
+      "sizes": "272x272",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ]
+}

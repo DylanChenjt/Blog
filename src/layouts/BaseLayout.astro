@@ -7,6 +7,7 @@ import {
   SITE_URL,
   AUTHOR,
   LOCALE,
+  DEFAULT_THEME,
 } from '../consts';
 import '../styles/global.css';
 import 'katex/dist/katex.min.css';
@@ -51,17 +52,49 @@ const ldItems = jsonLd
 ---
 
 <!doctype html>
-<html lang={LOCALE}>
+<html lang={LOCALE} data-default-theme={DEFAULT_THEME}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Auto-bust stale cached HTML: if the live build id differs from _v in
+      // the URL, replace the page with a fresh, uniquely addressed request.
+      (function () {
+        var key = '_v';
+        fetch('/__build-id.json?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d || !d.id) return;
+            var u = new URL(location.href);
+            if (u.searchParams.get(key) === d.id) return;
+            u.searchParams.set(key, d.id);
+            location.replace(u.href);
+          })
+          .catch(function () {});
+      })();
+    </script>
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content={AUTHOR} />
-    <meta name="theme-color" content="#1c1d1f" />
+    <meta name="theme-color" content="#ffffff" />
+    <script is:inline>
+      (function () {
+        try {
+          var pref = localStorage.getItem('dylan-theme') || 'auto';
+          var dark =
+            pref === 'dark' ||
+            (pref === 'auto' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme-pref', pref);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', dark ? '#000000' : '#ffffff');
+        } catch (e) {}
+      })();
+    </script>
     <link rel="canonical" href={canonicalURL} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://60s.viki.moe" crossorigin />
+    <link rel="manifest" href="/manifest.json" />
     {
       preloadHero && (
         <>

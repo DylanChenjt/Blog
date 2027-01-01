@@ -3,9 +3,13 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: DENY
+  Cache-Control: no-cache, must-revalidate
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
 /images/*
-  Cache-Control: public, max-age=2592000
+  Cache-Control: no-cache, must-revalidate
+
+/__build-id.json
+  Cache-Control: no-store

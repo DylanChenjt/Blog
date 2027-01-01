@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ProfileCard from '../components/ProfileCard.astro';
 import { AUTHOR } from '../consts';
 ---
 
@@ -14,6 +15,8 @@ import { AUTHOR } from '../consts';
       写下来，是为了把想法想得更清楚，也为了不把它们忘掉。
     </p>
   </header>
+
+  <ProfileCard />
 
   <div class="about-body">
     <p>
@@ -50,7 +53,7 @@ import { AUTHOR } from '../consts';
     </ul>
 
     <p>
-      如果这里有什么让你觉得有意思，欢迎在文章下面留言，或者通过 GitHub 找到我。
+      如果这里有什么让你觉得有意思，欢迎通过 GitHub 找到我，或者订阅 RSS。
     </p>
   </div>
 </BaseLayout>

@@ -1,6 +1,5 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { readingMinutes } from '../utils/reading';
 import { postHref, tagSlug } from '../utils/posts';
 
 interface Props {
@@ -9,52 +8,26 @@ interface Props {
 
 const { post } = Astro.props;
 const date = post.data.pubDate;
-const minutes = readingMinutes(post.body);
-const readableDate = date.toLocaleDateString('en-US', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  timeZone: 'UTC',
-});
+const readableDate = date.toLocaleDateString('en-CA', { timeZone: 'UTC' });
 const href = postHref(post);
-const coverStyle = post.data.cover
-  ? `background-image: linear-gradient(rgba(12, 20, 28, 0.2), rgba(20, 24, 30, 0.78)), url('${post.data.cover}')`
-  : undefined;
 ---
 
 <article class="post-card">
-  <a href={href}>
-    <div class="post-cover" style={coverStyle}>
-      <div class="badge-row">
-        <span class="badge">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3 2" />
-          </svg>
-          发布于 {readableDate}
-        </span>
-        <span class="badge-stack">
-          <span class="badge">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M4 6h16v12H4z" /><path d="M4 10h16" />
-            </svg>
-            {post.data.category}
-          </span>
-          <span class="badge">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M5 4h14v16H5z" /><path d="M8 9h8M8 13h8M8 17h5" />
-            </svg>
-            {minutes} 分钟阅读
-          </span>
-        </span>
+  {
+    post.data.cover && (
+      <div class="post-cover">
+        <img src={post.data.cover} alt="" loading="lazy" decoding="async" />
       </div>
-      <h3>{post.data.title}</h3>
-    </div>
-  </a>
+    )
+  }
   <div class="post-card-body">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-      <path d="M4 5h16v14H4z" /><path d="M8 9h8M8 13h8M8 17h5" />
-    </svg>
+    <div class="post-card-meta">
+      {post.data.pinned && <span class="post-card-pinned">置顶</span>}
+      <span>{post.data.category}</span>
+      <span aria-hidden="true">·</span>
+      <time datetime={date.toISOString().slice(0, 10)}>{readableDate}</time>
+    </div>
+    <h3><a href={href}>{post.data.title}</a></h3>
     <div class="post-card-text">
       <p>{post.data.description}</p>
       {

@@ -1,0 +1,40 @@
+---
+import { PROFILE, AUTHOR } from '../consts';
+---
+
+<section class="profile-card" aria-labelledby="profile-heading">
+  <div>
+    <header class="profile-card__header">
+      <img
+        class="profile-card__avatar"
+        src="/images/avatar.webp"
+        alt={`${AUTHOR} 的头像`}
+        width="52"
+        height="52"
+        loading="lazy"
+      />
+      <div>
+        <small>{PROFILE.caption}</small>
+        <h2 id="profile-heading">{PROFILE.heading}</h2>
+      </div>
+    </header>
+    <div class="profile-items">
+      {
+        PROFILE.items.map((item) => (
+          <div class="profile-item">
+            <small>{item.label}</small>
+            <p>{item.value}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  {
+    PROFILE.photo && (
+      <figure class="profile-card__figure">
+        <img src={PROFILE.photo} alt={PROFILE.photoCaption || ''} loading="lazy" />
+        {PROFILE.photoCaption && <figcaption>{PROFILE.photoCaption}</figcaption>}
+      </figure>
+    )
+  }
+</section>

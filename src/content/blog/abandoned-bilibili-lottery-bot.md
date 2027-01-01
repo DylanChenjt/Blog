@@ -5,6 +5,7 @@ pubDate: 2026-12-18
 category: "Thoughts"
 tags: ["Side Project", "Postmortem", "Bilibili"]
 cover: "/images/cover-hello.webp"
+series: "想法与复盘"
 ---
 
 我承认，这个念头一开始看起来特别聪明。
