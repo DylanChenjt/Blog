@@ -1,6 +1,7 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { asset } from '../utils/assets';
 import {
   SITE_TITLE,
   SITE_DESCRIPTION,
@@ -93,22 +94,25 @@ const ldItems = jsonLd
       })();
     </script>
     <link rel="canonical" href={canonicalURL} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href={asset('/favicon.svg')} />
+    <link rel="manifest" href={asset('/manifest.json')} />
+    <Fragment
+      set:html={`<style>html:root{--cover-img:url('${asset('/images/cover.webp')}')}@media(max-width:700px){html:root{--cover-img:url('${asset('/images/cover-sm.webp')}')}}</style>`}
+    />
     {
       preloadHero && (
         <>
           <link
             rel="preload"
             as="image"
-            href="/images/cover.webp"
+            href={asset('/images/cover.webp')}
             media="(min-width: 701px)"
             fetchpriority="high"
           />
           <link
             rel="preload"
             as="image"
-            href="/images/cover-sm.webp"
+            href={asset('/images/cover-sm.webp')}
             media="(max-width: 700px)"
             fetchpriority="high"
           />

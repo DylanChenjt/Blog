@@ -1,6 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-import Comments from '../components/Comments.astro';
+import { asset } from '../utils/assets';
 import type { CollectionEntry } from 'astro:content';
 import { readingMinutes } from '../utils/reading';
 import { postHref, tagSlug } from '../utils/posts';
@@ -81,7 +81,11 @@ function formatShortDate(d: Date): string {
       <p class="post-lede">{post.data.description}</p>
     </header>
 
-    {post.data.cover && <img class="post-banner" src={post.data.cover} alt="" />}
+    {
+      post.data.cover && (
+        <img class="post-banner" src={asset(post.data.cover)} alt="" width="1200" height="630" loading="eager" decoding="async" />
+      )
+    }
 
     <aside class="summary-box" aria-label="Summary">
       <span class="summary-label">
@@ -189,7 +193,6 @@ function formatShortDate(d: Date): string {
       )
     }
 
-    <Comments />
   </article>
 
   <script>

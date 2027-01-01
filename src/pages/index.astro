@@ -1,5 +1,6 @@
 ---
 import { getPublishedPosts } from '../utils/posts';
+import { asset } from '../utils/assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
 import ProfileCard from '../components/ProfileCard.astro';
@@ -36,8 +37,8 @@ const homeSections = [
   <section class="hero" aria-label="Introduction">
     <img
       class="hero-avatar"
-      src="/images/avatar.webp"
-      srcset="/images/avatar-sm.webp 272w, /images/avatar.webp 512w"
+      src={asset('/images/avatar.webp')}
+      srcset={`${asset('/images/avatar-sm.webp')} 272w, ${asset('/images/avatar.webp')} 512w`}
       sizes="108px"
       width="108"
       height="108"

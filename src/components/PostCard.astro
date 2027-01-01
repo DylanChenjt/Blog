@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { postHref, tagSlug } from '../utils/posts';
+import { asset } from '../utils/assets';
 
 interface Props {
   post: CollectionEntry<'blog'>;
@@ -16,7 +17,7 @@ const href = postHref(post);
   {
     post.data.cover && (
       <div class="post-cover">
-        <img src={post.data.cover} alt="" loading="lazy" decoding="async" />
+        <img src={asset(post.data.cover)} alt="" loading="lazy" decoding="async" width="1200" height="630" />
       </div>
     )
   }

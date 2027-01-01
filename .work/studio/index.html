@@ -115,6 +115,7 @@ pre.log{background:var(--bg-deep);border:1px solid var(--border);border-radius:8
   <div class="path" id="blogPath">加载中…</div>
   <button class="sm" id="btnBuild">构建验证</button>
   <button class="sm" id="btnReload">重新读取</button>
+  <button class="sm" id="btnPreview">打开最新预览</button>
   <button class="sm primary" id="btnPublish">一键提交并上线</button>
 </div></header>
 <div class="wrap"><nav class="tabs" id="tabs">
@@ -655,6 +656,12 @@ async function runBuild(){
 }
 $('#btnBuild').onclick = runBuild; $('#btnBuild2').onclick = runBuild;
 $('#btnReload').onclick = ()=>{ refresh().then(()=>toast('已重新读取博客文件')); };
+$('#btnPreview').onclick = async ()=>{
+  try{
+    const d = await (await fetch('/__build-id.json?t='+Date.now(),{cache:'no-store'})).json();
+    window.open('http://127.0.0.1:4321/?_v='+encodeURIComponent(d.id), 'blogPreview');
+  }catch(e){ toast('无法读取版本号','err'); }
+};
 
 async function runPublish(){
   const log = $('#publishLog'); log.style.display='block'; log.textContent='构建验证并推送中…';

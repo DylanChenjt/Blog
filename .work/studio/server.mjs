@@ -21,8 +21,21 @@ const write = (rel, text) => {
 };
 const exists = (rel) => fs.existsSync(path.join(BLOG, rel));
 const BUILD_ID_FILE = 'public/__build-id.json';
+let buildSeq = 0;
 function bumpBuildId() {
-  write(BUILD_ID_FILE, JSON.stringify({ id: new Date().toISOString() }) + '\n');
+  const id = `${new Date().toISOString()}-${++buildSeq}`;
+  write(BUILD_ID_FILE, JSON.stringify({ id }) + '\n');
+  // Keep PWA manifest icons versioned too, so reinstalled icons are never stale.
+  try {
+    const manifest = JSON.parse(read('public/manifest.json'));
+    if (Array.isArray(manifest.icons)) {
+      manifest.icons = manifest.icons.map((ic) => ({
+        ...ic,
+        src: String(ic.src).split('?')[0] + '?v=' + encodeURIComponent(id),
+      }));
+      write('public/manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+    }
+  } catch {}
 }
 
 function backup(rels) {
@@ -190,20 +203,40 @@ function parsePost(text) {
   }
   return { frontmatter: fm, body: m[2] };
 }
-function stringifyPost(fm, body) {
+function stringifyPost(fm, body, existing = '') {
   const q = (s) => JSON.stringify(String(s ?? ''));
+  const pairs = {
+    title: q(fm.title),
+    description: q(fm.description),
+    pubDate: String(fm.pubDate || ''),
+    category: q(fm.category),
+    tags: JSON.stringify(Array.isArray(fm.tags) ? fm.tags : []).replace(/,/g, ', '),
+    cover: fm.cover ? q(fm.cover) : null,
+    pinned: fm.pinned ? 'true' : null,
+    series: fm.series ? q(fm.series) : null,
+    draft: fm.draft ? 'true' : 'false',
+  };
+  const keys = Object.keys(pairs);
+  const existingOrder = [];
+  const m = existing.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (m) {
+    for (const line of m[1].split(/\r?\n/)) {
+      const kv = line.match(/^(\w+)\s*:/);
+      if (kv && keys.includes(kv[1]) && !existingOrder.includes(kv[1])) {
+        existingOrder.push(kv[1]);
+      }
+    }
+  }
+  const eol = existing.includes('\r\n') ? '\r\n' : '\n';
   const lines = ['---'];
-  lines.push(`title: ${q(fm.title)}`);
-  lines.push(`description: ${q(fm.description)}`);
-  lines.push(`pubDate: ${fm.pubDate}`);
-  lines.push(`category: ${q(fm.category)}`);
-  lines.push(`tags: ${JSON.stringify(Array.isArray(fm.tags) ? fm.tags : [])}`);
-  if (fm.cover) lines.push(`cover: ${q(fm.cover)}`);
-  if (fm.pinned) lines.push('pinned: true');
-  if (fm.series) lines.push(`series: ${q(fm.series)}`);
-  lines.push(`draft: ${fm.draft ? 'true' : 'false'}`);
+  for (const k of [...existingOrder, ...keys.filter((k) => !existingOrder.includes(k))]) {
+    const v = pairs[k];
+    if (v === null || v === undefined || v === '') continue;
+    if (k === 'draft' && v === 'false' && !existingOrder.includes('draft')) continue;
+    lines.push(`${k}: ${v}`);
+  }
   lines.push('---', '');
-  return lines.join('\n') + body.replace(/^\n/, '');
+  return lines.join(eol) + body.replace(/^\n/, '');
 }
 
 function cleanEnv() {
@@ -337,6 +370,7 @@ const server = http.createServer(async (req, res) => {
       } else return send(res, 400, { ok: false, error: 'unknown section' });
       const stamp = backup([rel]);
       write(rel, transform(read(rel)));
+      bumpBuildId();
       return send(res, 200, { ok: true, backup: stamp });
     }
 
@@ -348,11 +382,14 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/post' && req.method === 'POST') {
       const { slug, frontmatter, body: md } = await body(req);
-      const safe = String(slug).replace(/[^a-zA-Z0-9\-_/]/g, '-').replace(/^\/+/, '');
+      const clean = String(slug).replace(/\.(md|mdx)$/i, '');
+      const safe = clean.replace(/[^a-zA-Z0-9\-_/]/g, '-').replace(/^\/+/, '');
       if (!safe) return send(res, 400, { ok: false, error: 'empty slug' });
-      const rel = `src/content/blog/${safe}${safe.endsWith('.md') ? '' : '.md'}`;
+      const rel = `src/content/blog/${safe}.md`;
       const stamp = backup([rel]);
-      write(rel, stringifyPost(frontmatter, md || ''));
+      const existing = exists(rel) ? read(rel) : '';
+      write(rel, stringifyPost(frontmatter, md || '', existing));
+      bumpBuildId();
       return send(res, 200, { ok: true, backup: stamp, rel });
     }
     if (p === '/api/post' && req.method === 'DELETE') {
@@ -361,6 +398,7 @@ const server = http.createServer(async (req, res) => {
       if (!exists(rel)) return send(res, 404, { ok: false, error: 'missing' });
       const stamp = backup([rel]);
       fs.unlinkSync(path.join(BLOG, rel));
+      bumpBuildId();
       return send(res, 200, { ok: true, backup: stamp });
     }
 
@@ -392,10 +430,12 @@ const server = http.createServer(async (req, res) => {
       backup([rel]); // backup current before restore
       fs.mkdirSync(path.dirname(cur), { recursive: true });
       fs.copyFileSync(src, cur);
+      bumpBuildId();
       return send(res, 200, { ok: true });
     }
 
     if (p === '/api/build' && req.method === 'POST') {
+      bumpBuildId();
       const r = await buildSite();
       return send(res, 200, { ok: r.code === 0, code: r.code, log: r.log });
     }
@@ -406,6 +446,7 @@ const server = http.createServer(async (req, res) => {
       let log = '';
       const status = await run('git', ['status', '--porcelain']);
       if (!status.log.trim()) return send(res, 200, { ok: true, skipped: true, log: '没有需要提交的改动，已是最新状态。' });
+      bumpBuildId();
       const r = await buildSite();
       log += '=== 构建验证 ===\n' + r.log + '\n';
       if (r.code !== 0) return send(res, 200, { ok: false, stage: 'build', log });

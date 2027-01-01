@@ -73,18 +73,3 @@ export const PROFILE = {
 };
 /* @studio:PROFILE-end */
 
-/**
- * Comments (Giscus, built on GitHub Discussions).
- * To enable:
- *   1. GitHub repo → Settings → Features → tick "Discussions".
- *   2. Visit https://giscus.app, enter `DylanChenjt/Blog`, pick a category,
- *      install the giscus app when prompted.
- *   3. Copy the generated `data-category-id` value into categoryId below.
- * While categoryId is empty the comments section is simply not rendered.
- */
-export const GISCUS = {
-  repo: 'DylanChenjt/Blog',
-  repoId: 'R_kgDOV_4MpQ',
-  category: 'Announcements',
-  categoryId: '',
-};

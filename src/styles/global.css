@@ -1249,14 +1249,6 @@ main.wrap {
   margin: 28px 0 0;
   border: 1px solid var(--rule);
 }
-.comments {
-  margin-top: 72px;
-}
-.comments .section-heading {
-  margin-top: 0;
-  margin-bottom: 18px;
-}
-
 /* --------------------------------------------------------------------------
    Responsive
    -------------------------------------------------------------------------- */
