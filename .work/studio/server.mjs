@@ -458,7 +458,7 @@ const server = http.createServer(async (req, res) => {
       if (commit.code !== 0) return send(res, 200, { ok: false, stage: 'commit', log });
       let push = await run('git', ['push', 'origin', 'main']);
       log += '=== git push ===\n' + push.log + '\n';
-      if (push.code !== 0 && /HTTP\/2|502|RPC failed|curl 22/i.test(push.log)) {
+      if (push.code !== 0 && /HTTP\/?2|502|RPC failed|curl 22/i.test(push.log)) {
         log += '=== 重试 HTTP/1.1 ===\n';
         push = await run('git', ['-c', 'http.version=HTTP/1.1', 'push', 'origin', 'main']);
         log += push.log + '\n';

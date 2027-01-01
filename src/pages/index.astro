@@ -15,11 +15,12 @@ import {
 const posts = await getPublishedPosts();
 
 const sections = HOME_SECTIONS.map((section) => {
+  const spec = section as { series?: string; category?: string };
   const items = posts
     .filter(
       (post) =>
-        (section.series && post.data.series === section.series) ||
-        (section.category && post.data.category === section.category),
+        (spec.series && post.data.series === spec.series) ||
+        (spec.category && post.data.category === spec.category),
     )
     .sort((a, b) => Number(b.data.pinned) - Number(a.data.pinned));
   return { ...section, items };
