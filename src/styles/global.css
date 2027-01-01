@@ -20,7 +20,8 @@
   --accent-soft: rgba(58, 102, 172, 0.1);
   --code-bg: #f4f6f9;
   --shadow: 0 8px 30px rgba(0, 31, 79, 0.06);
-  --hero-bg-opacity: 0.22;
+  --hero-bg-opacity: 1;
+  --hero-scrim: linear-gradient(180deg, rgba(251, 251, 252, 0.22) 0%, rgba(251, 251, 252, 0.58) 100%);
   --content-width: 720px;
   --wide-width: 1080px;
   --radius: 18px;
@@ -50,7 +51,8 @@
   --accent-soft: rgba(122, 167, 245, 0.14);
   --code-bg: #12213a;
   --shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-  --hero-bg-opacity: 0.22;
+  --hero-bg-opacity: 1;
+  --hero-scrim: linear-gradient(180deg, rgba(11, 22, 40, 0.25) 0%, rgba(11, 22, 40, 0.68) 100%);
 }
 /* @studio:tokens-end */
 
@@ -365,17 +367,28 @@ main.wrap {
   overflow: hidden;
   border-bottom: 1px solid var(--rule);
 }
-.hero::before {
+.hero::before,
+.hero::after {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+  pointer-events: none;
+}
+.hero::before {
   background-image: var(--cover-img);
   background-size: cover;
   background-position: center;
   opacity: var(--hero-bg-opacity);
-  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-  pointer-events: none;
+}
+.hero::after {
+  background: var(--hero-scrim);
+}
+.hero > * {
+  position: relative;
+  z-index: 1;
 }
 .hero-avatar {
   position: relative;

@@ -474,14 +474,14 @@ function renderTheme(theme){
   $('#t-radius').value = theme.light?.radius || '18px';
   $('#t-contentWidth').value = theme.light?.['content-width'] || '720px';
   $('#t-wideWidth').value = theme.light?.['wide-width'] || '1080px';
-  $('#t-heroOpacity').value = theme[EDIT_THEME]?.['hero-bg-opacity'] || '0.22';
+  $('#t-heroOpacity').value = theme[EDIT_THEME]?.['hero-bg-opacity'] || '1';
   renderThemeColors(theme);
 }
 function renderThemeColors(theme){
   const vars = theme[EDIT_THEME] || {};
   $('#t-editLabel').textContent = EDIT_THEME==='light' ? '当前：浅色 :root' : "当前：深色 [data-theme='dark']";
   document.querySelectorAll('[data-theme-edit]').forEach(b=>b.classList.toggle('primary', b.dataset.themeEdit===EDIT_THEME));
-  $('#t-heroOpacity').value = vars['hero-bg-opacity'] || '0.22';
+  $('#t-heroOpacity').value = vars['hero-bg-opacity'] || '1';
   $('#colorGrid').innerHTML = EDIT_COLOR_VARS.map(k=>{
     const v = vars[k] || '#888888';
     const hex = /^#[0-9a-fA-F]{6}$/i.test(v.trim()) ? v.trim() : '#888888';
