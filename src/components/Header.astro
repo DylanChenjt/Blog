@@ -77,7 +77,7 @@ function isActive(href: string): boolean {
 </header>
 
 <script>
-  const KEY = 'dylan-theme';
+  const KEY = 'dylan-theme-wb';
   const order = ['auto', 'light', 'dark'] as const;
   const labels: Record<string, string> = { auto: '自动', light: '浅色', dark: '深色' };
   const btn = document.getElementById('theme-toggle');
@@ -91,7 +91,7 @@ function isActive(href: string): boolean {
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     document.documentElement.setAttribute('data-theme-pref', value);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#000000' : '#ffffff');
+    if (meta) meta.setAttribute('content', dark ? '#0b1628' : '#ebf2ff');
     if (btn) btn.setAttribute('title', `外观：${labels[value] || '自动'}（点击切换）`);
   }
 

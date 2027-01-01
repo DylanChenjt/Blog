@@ -8,13 +8,13 @@
   "theme_color": "#000000",
   "icons": [
     {
-      "src": "/images/avatar.webp?v=2027-01-01T03%3A33%3A30.300Z-5",
+      "src": "/images/avatar.webp?v=2027-01-01T04%3A20%3A21.764Z-9",
       "sizes": "512x512",
       "type": "image/webp",
       "purpose": "any"
     },
     {
-      "src": "/images/avatar-sm.webp?v=2027-01-01T03%3A33%3A30.300Z-5",
+      "src": "/images/avatar-sm.webp?v=2027-01-01T04%3A20%3A21.764Z-9",
       "sizes": "272x272",
       "type": "image/webp",
       "purpose": "any"

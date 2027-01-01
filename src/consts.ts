@@ -10,7 +10,7 @@ export const SITE_DESCRIPTION =
 export const AUTHOR = 'Dylan';
 export const SITE_URL = 'https://dylanchenjt.cc.cd';
 export const LOCALE = 'zh-CN';
-export const DEFAULT_THEME: 'auto' | 'light' | 'dark' = 'auto';
+export const DEFAULT_THEME: 'auto' | 'light' | 'dark' = 'light';
 
 export interface HomeSection {
   title: string;

@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "WorkBuddy Ripples · Chrome Theme",
+  "version": "1.0.0",
+  "description": "与 WorkBuddy（Ripples 浅色皮肤）一致的 Chrome 主题：冰蓝导航 #ebf2ff / 深海军蓝文字 #001f4f / 按钮蓝 #3a66ac",
+  "theme": {
+    "colors": {
+      "frame": [203, 221, 254],
+      "frame_inactive": [235, 242, 255],
+      "toolbar": [235, 242, 255],
+      "tab_selected": [255, 255, 255],
+      "tab_text": [0, 31, 79],
+      "tab_background_text": [76, 98, 132],
+      "toolbar_text": [0, 31, 79],
+      "bookmark_bar": [247, 248, 250],
+      "bookmark_text": [0, 31, 79],
+      "button_background_hover": [181, 208, 255],
+      "button_background_active": [164, 196, 255],
+      "icons": [0, 31, 79],
+      "controls": [0, 31, 79],
+      "separator": [0, 31, 79, 26],
+      "toolbar_divider": [0, 31, 79, 26],
+      "tab_loading": [58, 102, 172],
+      "tab_line": [58, 102, 172],
+      "omnibox_background": [255, 255, 255],
+      "omnibox_text": [0, 31, 79],
+      "omnibox_selected_text": [0, 31, 79],
+      "ntp_background": [251, 251, 252],
+      "ntp_text": [0, 31, 79],
+      "ntp_link": [58, 102, 172],
+      "ntp_link_hover": [47, 134, 212],
+      "ntp_section": [235, 242, 255],
+      "ntp_section_text": [0, 31, 79],
+      "ntp_section_link": [58, 102, 172]
+    }
+  }
+}

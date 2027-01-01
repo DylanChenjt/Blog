@@ -37,7 +37,7 @@ const {
 
 const pageTitle = title === SITE_TITLE ? title : `${title} · ${SITE_TITLE}`;
 const canonicalURL = new URL(Astro.url.pathname, SITE_URL).href;
-const ogImageURL = new URL(ogImage, SITE_URL).href;
+const ogImageURL = new URL(asset(ogImage), SITE_URL).href;
 
 const websiteLd = {
   '@context': 'https://schema.org',
@@ -77,11 +77,14 @@ const ldItems = jsonLd
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content={AUTHOR} />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#ebf2ff" />
     <script is:inline>
       (function () {
         try {
-          var pref = localStorage.getItem('dylan-theme') || 'auto';
+          var pref =
+            localStorage.getItem('dylan-theme-wb') ||
+            document.documentElement.dataset.defaultTheme ||
+            'light';
           var dark =
             pref === 'dark' ||
             (pref === 'auto' &&
@@ -89,7 +92,7 @@ const ldItems = jsonLd
           document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
           document.documentElement.setAttribute('data-theme-pref', pref);
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', dark ? '#000000' : '#ffffff');
+          if (meta) meta.setAttribute('content', dark ? '#0b1628' : '#ebf2ff');
         } catch (e) {}
       })();
     </script>

@@ -1,24 +1,25 @@
 /* --------------------------------------------------------------------------
-   Design tokens — Apple-inspired minimal theme, light / dark / auto.
+   Design tokens — WorkBuddy "Ripples" palette (light by default, navy dark).
+   Sampled from WB active skin: #fbfbfc / #ebf2ff / #001f4f / #3a66ac.
    Edit these variables to restyle the whole site from one place.
    -------------------------------------------------------------------------- */
 /* @studio:tokens-start */
 :root {
   color-scheme: light;
-  --bg: #ffffff;
-  --bg-deep: #f5f5f7;
-  --surface: #f5f5f7;
-  --surface-2: #ebebed;
-  --glass: rgba(255, 255, 255, 0.72);
-  --glass-border: rgba(0, 0, 0, 0.08);
-  --text: #1d1d1f;
-  --muted: #6e6e73;
-  --faint: #86868b;
-  --rule: rgba(0, 0, 0, 0.09);
-  --accent: #0071e3;
-  --accent-soft: rgba(0, 113, 227, 0.08);
-  --code-bg: #f5f5f7;
-  --shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+  --bg: #fbfbfc;
+  --bg-deep: #ebf2ff;
+  --surface: #ffffff;
+  --surface-2: #eef2f8;
+  --glass: rgba(235, 242, 255, 0.88);
+  --glass-border: rgba(0, 31, 79, 0.1);
+  --text: #001f4f;
+  --muted: #4c6284;
+  --faint: #7e91ad;
+  --rule: rgba(0, 31, 79, 0.11);
+  --accent: #3a66ac;
+  --accent-soft: rgba(58, 102, 172, 0.1);
+  --code-bg: #f4f6f9;
+  --shadow: 0 8px 30px rgba(0, 31, 79, 0.06);
   --hero-bg-opacity: 0;
   --content-width: 720px;
   --wide-width: 1080px;
@@ -35,21 +36,21 @@
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #000000;
-  --bg-deep: #0b0b0d;
-  --surface: #161617;
-  --surface-2: #1d1d1f;
-  --glass: rgba(28, 28, 30, 0.72);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --text: #f5f5f7;
-  --muted: #a1a1a6;
-  --faint: #6e6e73;
-  --rule: rgba(255, 255, 255, 0.11);
-  --accent: #2997ff;
-  --accent-soft: rgba(41, 151, 255, 0.12);
-  --code-bg: #1d1d1f;
+  --bg: #0b1628;
+  --bg-deep: #081120;
+  --surface: #13233d;
+  --surface-2: #1b3052;
+  --glass: rgba(19, 35, 61, 0.86);
+  --glass-border: rgba(203, 221, 254, 0.14);
+  --text: #eaf1ff;
+  --muted: #9db2d4;
+  --faint: #6d85ab;
+  --rule: rgba(203, 221, 254, 0.14);
+  --accent: #7aa7f5;
+  --accent-soft: rgba(122, 167, 245, 0.14);
+  --code-bg: #12213a;
   --shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-  --hero-bg-opacity: 0.1;
+  --hero-bg-opacity: 0.08;
 }
 /* @studio:tokens-end */
 
