@@ -20,6 +20,10 @@ const write = (rel, text) => {
   fs.writeFileSync(full, text, 'utf8');
 };
 const exists = (rel) => fs.existsSync(path.join(BLOG, rel));
+const BUILD_ID_FILE = 'public/__build-id.json';
+function bumpBuildId() {
+  write(BUILD_ID_FILE, JSON.stringify({ id: new Date().toISOString() }) + '\n');
+}
 
 function backup(rels) {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
@@ -292,6 +296,7 @@ const server = http.createServer(async (req, res) => {
         const b64 = img.dataUrl.split(',')[1];
         fs.writeFileSync(path.join(BLOG, IMAGE_FILES[img.key]), Buffer.from(b64, 'base64'));
       }
+      bumpBuildId();
       return send(res, 200, { ok: true, backup: stamp, saved: rels });
     }
 
@@ -320,6 +325,7 @@ const server = http.createServer(async (req, res) => {
         if (data.defaultTheme) {
           write(consts, setConst(read(consts), 'DEFAULT_THEME', data.defaultTheme));
         }
+        bumpBuildId();
         return send(res, 200, { ok: true, backup: stamp });
       } else if (section === 'nav') {
         rel = 'src/components/Header.astro';
