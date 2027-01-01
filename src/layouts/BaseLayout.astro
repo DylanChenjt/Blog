@@ -1,7 +1,7 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { asset } from '../utils/assets';
+import { asset, getBuildId } from '../utils/assets';
 import {
   SITE_TITLE,
   SITE_DESCRIPTION,
@@ -74,6 +74,8 @@ const ldItems = jsonLd
           .catch(function () {});
       })();
     </script>
+    <script is:inline>document.documentElement.classList.add('js-transition');</script>
+    <meta name="build-id" content={getBuildId()} />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content={AUTHOR} />
@@ -147,7 +149,8 @@ const ldItems = jsonLd
       <script type="application/ld+json" set:html={JSON.stringify(item)} />
     ))}
   </head>
-  <body>
+  <body class="transition-enter">
+    <div class="page-veil is-active" aria-hidden="true"></div>
     <a class="skip-link" href="#main">Skip to content</a>
     <Header />
     <main id="main" class="wrap">
@@ -191,6 +194,58 @@ const ldItems = jsonLd
         });
         pre.appendChild(btn);
       });
+    </script>
+
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        if (!root.classList.contains('js-transition')) return;
+        var veil = document.querySelector('.page-veil');
+        var buildId = (document.querySelector('meta[name="build-id"]') || {}).content || '';
+
+        // Reveal on page load (double rAF ensures initial opacity is painted).
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            document.body.classList.remove('transition-enter');
+            if (veil) veil.classList.remove('is-active');
+          });
+        });
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        var leaving = false;
+        function navigate(url) {
+          if (leaving) return;
+          leaving = true;
+          document.body.classList.add('is-leaving');
+          if (veil) veil.classList.add('is-active');
+          window.setTimeout(function () {
+            location.href = url;
+          }, 220);
+        }
+
+        document.addEventListener('click', function (e) {
+          if (leaving || e.defaultPrevented || e.button !== 0) return;
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          var a = e.target.closest && e.target.closest('a[href]');
+          if (!a) return;
+          if (a.target && a.target !== '_self') return;
+          if (a.hasAttribute('download')) return;
+          var raw = a.getAttribute('href');
+          if (!raw || raw.charAt(0) === '#') return;
+          var u;
+          try { u = new URL(a.href, location.href); } catch (err) { return; }
+          if (u.origin !== location.origin) return;
+          if (/\/api\//.test(u.pathname)) return;
+          if (u.pathname === location.pathname && u.search === location.search) {
+            if (u.hash) return; // in-page anchor scroll
+            if (u.searchParams.get('_v') === buildId) return;
+          }
+          if (buildId && !u.searchParams.has('_v')) u.searchParams.set('_v', buildId);
+          e.preventDefault();
+          navigate(u.href);
+        }, true);
+      })();
     </script>
   </body>
 </html>

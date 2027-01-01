@@ -57,6 +57,64 @@
 /* @studio:tokens-end */
 
 /* --------------------------------------------------------------------------
+   Page transition — click to navigate (WB ice-blue veil + fade)
+   -------------------------------------------------------------------------- */
+.page-veil {
+  display: none;
+}
+.js-transition .page-veil {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(160deg, rgba(251, 251, 252, 0.94), rgba(203, 221, 254, 0.96));
+  transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.js-transition .page-veil.is-active {
+  opacity: 1;
+  transition-duration: 0.22s;
+}
+.js-transition .page-veil::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), #b5d0ff, transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.js-transition .page-veil.is-active::after {
+  animation: veil-bar 0.24s ease-out forwards;
+}
+@keyframes veil-bar {
+  to { transform: scaleX(1); }
+}
+.js-transition body {
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.js-transition body.transition-enter,
+.js-transition body.is-leaving {
+  opacity: 0;
+}
+.js-transition body.is-leaving {
+  transition-duration: 0.22s;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js-transition .page-veil,
+  .js-transition body {
+    transition: none !important;
+  }
+  .js-transition .page-veil.is-active::after {
+    animation: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
    Reset and base
    -------------------------------------------------------------------------- */
 *,
